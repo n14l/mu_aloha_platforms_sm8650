@@ -1,0 +1,593 @@
+======================================================================
+  zorn (SM8650-AB / Redmi K80) 完整 MemoryMap
+  来源: xbl_config.elf → post-ddr-lanai-1.0.dtb
+======================================================================
+
+## RAM 区域 (memorymap)
+
+  Label                    Base                Size          MB
+  ------------------------ ------------------  ------------  ------
+  NOMAP                    0x0000000080000000  0x016E0000     22MB
+  RSRV0                    0x00000000816E0000  0x00320000      3MB
+  XBL_DT                   0x0000000081A00000  0x00040000      0MB
+  Minidump_Regions         0x0000000081BFF000  0x00001000      0MB
+  AOP                      0x0000000081C00000  0x000A0000      0MB
+  UEFI_Log                 0x0000000081CE4000  0x00010000      0MB
+  SMEM                     0x0000000081D00000  0x00200000      2MB
+  PvmFw                    0x00000000824A0000  0x00100000      1MB
+  XBL_Ramdump              0x0000000084800000  0x00200000      2MB
+  PIL_Reserved             0x000000008BC00000  0x16F80000    367MB
+  Display_Demura           0x00000000A3600000  0x02B00000     43MB
+  DBI_Dump                 0x00000000A6100000  0x00F00000     15MB
+  UEFI_FD                  0x00000000A7000000  0x00400000      4MB   ← UEFI 加载地址
+  UEFI_FD_Reserved         0x00000000A7400000  0x00200000      2MB
+  CPU_Vectors              0x00000000A7600000  0x00001000      0MB
+  Info_Blk                 0x00000000A7601000  0x00001000      0MB
+  MMU_PageTables           0x00000000A7602000  0x00003000      0MB
+  Log_Buffer               0x00000000A7605000  0x00008000      0MB
+  UEFI_Stack               0x00000000A760D000  0x00040000    256KB   ← 栈
+  SEC_Heap                 0x00000000A764D000  0x0008C000    560KB
+  Sched_Heap               0x00000000A76D9000  0x00400000      4MB
+  FV_Region                0x00000000A7AD9000  0x00400000      4MB
+  UEFI_RESV                0x00000000A7ED9000  0x00127000      1MB
+  Kernel                   0x00000000A8000000  0x10000000    256MB   ← 内核加载区
+  DXE_Heap                 0x00000000B8000000  0x1BA00000    442MB   ← DXE 堆
+  TZApps_Reserved          0x00000000D8800000  0x1B000000    432MB
+  Display_Reserved         0x00000000FC400000  0x02B00000     43MB
+
+## MMIO 寄存器区 (registermap)
+
+  Label                    Base                Size          MB
+  ------------------------ ------------------  ------------  ------
+  IPC_ROUTER_TOP           0x0000000000400000  0x00100000      1MB
+  SECURITY_CONTROL         0x0000000000780000  0x00007000      0MB
+  QUP                      0x0000000000800000  0x00300000      3MB
+  PRNG_CFG_PRNG            0x00000000010C0000  0x0000C000      0MB
+  CRYPTO0_CRYPTO           0x0000000001DC0000  0x00040000      0MB
+  CLK_TCSR_TCSR_REGS       0x0000000001F00000  0x00100000      1MB
+  PERIPH_SS                0x0000000008800000  0x00100000      1MB
+  USB                      0x000000000A600000  0x00200000      2MB
+  AOSS                     0x000000000B000000  0x04000000     64MB
+  TLMM                     0x000000000F000000  0x01000000     16MB
+  IMEM_Base                0x0000000014680000  0x0002A000      0MB
+  IMEM_Cookie_Base         0x00000000146AA000  0x00016000      0MB
+  SMMU                     0x0000000015000000  0x00200000      2MB
+  APSS_HM                  0x0000000017000000  0x02000000     32MB
+
+## IMEM / TZ 区域 (qntm_tz_memmap)
+
+  Label                    Base                Size          MB
+  ------------------------ ------------------  ------------  ------
+  IMEM                     0x0000000014680000  0x0002C000      0MB
+  DDR (first bank)         0x0000000080000000  0x80000000   2048MB
+
+======================================================================
+  关键 PCD 速查 (用于 zorn.dsc)
+======================================================================
+
+  # UEFI 自身
+  PcdUefiMemPoolBase       = 0xA7000000   # UEFI_FD
+  PcdPrePiStackBase        = 0xA760D000   # UEFI_Stack
+  PcdPrePiStackSize        = 0x00040000   # 256KB
+
+  # FV
+  PcdFvBaseAddress         = 0xA7AD9000   # FV_Region
+  PcdFvSize                = 0x00400000   # 4MB
+
+  # 内存（动态适配见 SMEM @ 0x81D00000）
+  PcdSystemMemoryBase      = 0x80000000
+  PcdSystemMemorySize      = 0x300000000  # 12GB 默认，运行时从 SMEM 修正
+
+  # 关键 MMIO
+  PcdMSMIOBaseAddress      = 0x00000000   # SoC MMIO 基地址
+  PcdUFSBase               = 0x1D80000    # UFS 控制器
+  PcdTLMMBaseAddress       = 0x0F000000   # GPIO
+  PcdSMEMBaseAddress       = 0x81D00000   # 共享内存
+======================================================================
+
+======================================================================
+  xbl_config.elf 原始 MemoryMap 全量节点（自动提取）
+======================================================================
+
+### memorymap
+```dts
+		memorymap {
+			compatible = "qcom,uefimem";
+			#address-cells = <0x02>;
+			#size-cells = <0x02>;
+
+			memory@80000000 {
+				device_type = "memory";
+				reg = <0x00 0x80000000 0x00 0x16e0000>;
+				MemLabel = "NOMAP";
+				ResourceAttribute = <0x400>;
+				BuildHob = [09];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@816E0000 {
+				device_type = "memory";
+				reg = <0x00 0x816e0000 0x00 0x320000>;
+				MemLabel = "RSRV0";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [00];
+				CacheAttributes = [22];
+			};
+
+			memory@81A00000 {
+				device_type = "memory";
+				reg = <0x00 0x81a00000 0x00 0x40000>;
+				MemLabel = "XBL_DT";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [22];
+			};
+
+			memory@81BFF000 {
+				device_type = "memory";
+				reg = <0x00 0x81bff000 0x00 0x1000>;
+				MemLabel = "Minidump_Regions";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@81C00000 {
+				device_type = "memory";
+				reg = <0x00 0x81c00000 0x00 0xa0000>;
+				MemLabel = "AOP";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@81CE4000 {
+				device_type = "memory";
+				reg = <0x00 0x81ce4000 0x00 0x10000>;
+				MemLabel = "UEFI_Log";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@81D00000 {
+				device_type = "memory";
+				reg = <0x00 0x81d00000 0x00 0x200000>;
+				MemLabel = "SMEM";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@824A0000 {
+				device_type = "memory";
+				reg = <0x00 0x824a0000 0x00 0x100000>;
+				MemLabel = "PvmFw";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [00];
+				CacheAttributes = [22];
+			};
+
+			memory@84800000 {
+				device_type = "memory";
+				reg = <0x00 0x84800000 0x00 0x200000>;
+				MemLabel = "XBL_Ramdump";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@8BC00000 {
+				device_type = "memory";
+				reg = <0x00 0x8bc00000 0x00 0x16f80000>;
+				MemLabel = "PIL_Reserved";
+				ResourceAttribute = <0x400>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@A3600000 {
+				device_type = "memory";
+				reg = <0x00 0xa3600000 0x00 0x2b00000>;
+				MemLabel = "Display_Demura";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [20];
+			};
+
+			memory@A6100000 {
+				device_type = "memory";
+				reg = <0x00 0xa6100000 0x00 0xf00000>;
+				MemLabel = "DBI_Dump";
+				ResourceAttribute = <0x02>;
+				BuildHob = [04];
+				ResourceType = [01];
+				MemoryType = [07];
+				CacheAttributes = [25];
+			};
+
+			memory@A7000000 {
+				device_type = "memory";
+				reg = <0x00 0xa7000000 0x00 0x400000>;
+				MemLabel = "UEFI_FD";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [02];
+			};
+
+			memory@A7400000 {
+				device_type = "memory";
+				reg = <0x00 0xa7400000 0x00 0x200000>;
+				MemLabel = "UEFI_FD_Reserved";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [02];
+			};
+
+			memory@A7600000 {
+				device_type = "memory";
+				reg = <0x00 0xa7600000 0x00 0x1000>;
+				MemLabel = "CPU_Vectors";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [02];
+			};
+
+			memory@A7601000 {
+				device_type = "memory";
+				reg = <0x00 0xa7601000 0x00 0x1000>;
+				MemLabel = "Info_Blk";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [06];
+				CacheAttributes = [22];
+			};
+
+			memory@A7602000 {
+				device_type = "memory";
+				reg = <0x00 0xa7602000 0x00 0x3000>;
+				MemLabel = "MMU_PageTables";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A7605000 {
+				device_type = "memory";
+				reg = <0x00 0xa7605000 0x00 0x8000>;
+				MemLabel = "Log_Buffer";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [06];
+				CacheAttributes = [22];
+			};
+
+			memory@A760D000 {
+				device_type = "memory";
+				reg = <0x00 0xa760d000 0x00 0x40000>;
+				MemLabel = "UEFI_Stack";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A764D000 {
+				device_type = "memory";
+				reg = <0x00 0xa764d000 0x00 0x8c000>;
+				MemLabel = "SEC_Heap";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A76D9000 {
+				device_type = "memory";
+				reg = <0x00 0xa76d9000 0x00 0x400000>;
+				MemLabel = "Sched_Heap";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A7AD9000 {
+				device_type = "memory";
+				reg = <0x00 0xa7ad9000 0x00 0x400000>;
+				MemLabel = "FV_Region";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A7ED9000 {
+				device_type = "memory";
+				reg = <0x00 0xa7ed9000 0x00 0x127000>;
+				MemLabel = "UEFI_RESV";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [04];
+				CacheAttributes = [22];
+			};
+
+			memory@A8000000 {
+				device_type = "memory";
+				reg = <0x00 0xa8000000 0x00 0x10000000>;
+				MemLabel = "Kernel";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [00];
+				CacheAttributes = [22];
+			};
+
+			memory@B8000000 {
+				device_type = "memory";
+				reg = <0x00 0xb8000000 0x00 0x1ba00000>;
+				MemLabel = "DXE_Heap";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [00];
+				MemoryType = [07];
+				CacheAttributes = [22];
+			};
+
+			memory@D8800000 {
+				device_type = "memory";
+				reg = <0x00 0xd8800000 0x00 0x1b000000>;
+				MemLabel = "TZApps_Reserved";
+				ResourceAttribute = <0x400>;
+				BuildHob = [0a];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [25];
+			};
+
+			memory@FC400000 {
+				device_type = "memory";
+				reg = <0x00 0xfc400000 0x00 0x2b00000>;
+				MemLabel = "Display_Reserved";
+				ResourceAttribute = <0x703c07>;
+				BuildHob = [00];
+				ResourceType = [05];
+				MemoryType = [00];
+				CacheAttributes = [20];
+			};
+		};
+
+```
+
+### registermap
+```dts
+		registermap {
+			compatible = "qcom,uefimem";
+			#address-cells = <0x02>;
+			#size-cells = <0x02>;
+
+			memory@14680000 {
+				device_type = "memory";
+				reg = <0x00 0x14680000 0x00 0x2a000>;
+				MemLabel = "IMEM_Base";
+				ResourceAttribute = <0x02>;
+				BuildHob = [04];
+				ResourceType = [01];
+				MemoryType = [07];
+				CacheAttributes = [09];
+			};
+
+			memory@146AA000 {
+				device_type = "memory";
+				reg = <0x00 0x146aa000 0x00 0x16000>;
+				MemLabel = "IMEM_Cookie_Base";
+				ResourceAttribute = <0x02>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [07];
+				CacheAttributes = [09];
+			};
+
+			memory@400000 {
+				device_type = "memory";
+				reg = <0x00 0x400000 0x00 0x100000>;
+				MemLabel = "IPC_ROUTER_TOP";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@780000 {
+				device_type = "memory";
+				reg = <0x00 0x780000 0x00 0x7000>;
+				MemLabel = "SECURITY_CONTROL";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@800000 {
+				device_type = "memory";
+				reg = <0x00 0x800000 0x00 0x300000>;
+				MemLabel = "QUP";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@10C0000 {
+				device_type = "memory";
+				reg = <0x00 0x10c0000 0x00 0xc000>;
+				MemLabel = "PRNG_CFG_PRNG";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@1DC0000 {
+				device_type = "memory";
+				reg = <0x00 0x1dc0000 0x00 0x40000>;
+				MemLabel = "CRYPTO0_CRYPTO";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@1F00000 {
+				device_type = "memory";
+				reg = <0x00 0x1f00000 0x00 0x100000>;
+				MemLabel = "CLK_TCSR_TCSR_REGS";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@8800000 {
+				device_type = "memory";
+				reg = <0x00 0x8800000 0x00 0x100000>;
+				MemLabel = "PERIPH_SS";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@A600000 {
+				device_type = "memory";
+				reg = <0x00 0xa600000 0x00 0x200000>;
+				MemLabel = "USB";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@B000000 {
+				device_type = "memory";
+				reg = <0x00 0xb000000 0x00 0x4000000>;
+				MemLabel = "AOSS";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@F000000 {
+				device_type = "memory";
+				reg = <0x00 0xf000000 0x00 0x1000000>;
+				MemLabel = "TLMM";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@15000000 {
+				device_type = "memory";
+				reg = <0x00 0x15000000 0x00 0x200000>;
+				MemLabel = "SMMU";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+
+			memory@17000000 {
+				device_type = "memory";
+				reg = <0x00 0x17000000 0x00 0x2000000>;
+				MemLabel = "APSS_HM";
+				ResourceAttribute = <0x400>;
+				BuildHob = [05];
+				ResourceType = [01];
+				MemoryType = [0b];
+				CacheAttributes = [09];
+			};
+		};
+
+```
+
+### qntm_tz_memmap
+```dts
+		qntm_tz_memmap {
+			compatible = "qcom,qntm_tz_memmap";
+			#address-cells = <0x02>;
+			#size-cells = <0x02>;
+
+			memory@14680000 {
+				device_type = "memory";
+				reg = <0x00 0x14680000 0x00 0x2c000>;
+				MemLabel = "IMEM";
+				SharedImemOffset = <0x00>;
+				ImemHypOffset = <0xb20>;
+				ImemTzDiagOffset = <0x720>;
+				SystemImemTzOffset = <0xf000>;
+				SystemImemTzSize = <0x19000>;
+				NumClusters = <0x02>;
+				NumCpusPerCluster = <0x04>;
+			};
+
+			memory@80000000 {
+				device_type = "memory";
+				reg = <0x00 0x80000000 0x00 0x80000000>;
+				MemLabel = "DDR";
+				SclTzDdrOffset = "X.", "";
+				SclTzDdrSize = <0x520000>;
+				TzAppsRegionSize = "\t;", "";
+			};
+		};
+
+```

@@ -1,5 +1,6 @@
 services:
         buildall:
+                network_mode: "host"
                 image: ubuntu:24.04
                 container_name: mubuild
                 volumes:

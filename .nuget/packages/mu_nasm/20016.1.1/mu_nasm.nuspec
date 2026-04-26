@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>mu_nasm</id>
+    <version>20016.1.1</version>
+    <authors>The NASM development team</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">BSD-2-Clause</license>
+    <licenseUrl>https://licenses.nuget.org/BSD-2-Clause</licenseUrl>
+    <projectUrl>http://nasm.us/</projectUrl>
+    <description>NASM the netwide assembler packaged for Project Mu</description>
+    <copyright>Copyright 2023</copyright>
+  </metadata>
+</package>
